@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎈 뽀로롱 구구단 나라 - 어린이 구구단 모험 🎈</title>
+  <meta name="description" content="초등학생을 위한 알록달록 재미있는 구구단 학습 및 퀴즈 게임 앱입니다. 신나는 효과음과 귀여운 동물 스티커를 모아보세요!">
+  <!-- Google Fonts: Gaegu & Jua -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 버블 배경 효과용 컨테이너 -->
+  <div class="bubble-bg" id="bubbleBg"></div>
+
+  <!-- 파티클/색종이 효과용 캔버스 -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app-container">
+    <!-- 헤더 영역 -->
+    <header class="app-header">
+      <div class="header-decor left">🎈</div>
+      <h1 class="app-title" id="mainTitle">🎠 뽀로롱 구구단 나라 🎡</h1>
+      <div class="header-decor right">🎈</div>
+      
+      <!-- 사운드 및 설정 버튼 -->
+      <div class="header-controls">
+        <button id="soundToggleBtn" class="control-btn bubble-btn" aria-label="소리 켜고 끄기" title="소리 토글">
+          <span class="icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 네비게이션 탭 -->
+    <nav class="app-nav">
+      <button id="tabStudy" class="nav-tab active bubble-btn" onclick="switchTab('study')">
+        <span class="tab-icon">📖</span> 공부방
+      </button>
+      <button id="tabQuiz" class="nav-tab bubble-btn" onclick="switchTab('quiz')">
+        <span class="tab-icon">🎮</span> 퀴즈 놀이터
+      </button>
+      <button id="tabStickers" class="nav-tab bubble-btn" onclick="switchTab('stickers')">
+        <span class="tab-icon">🏆</span> 내 스티커판
+      </button>
+    </nav>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="app-content">
+
+      <!-- 1. 구구단 공부방 -->
+      <section id="sectStudy" class="content-section active">
+        <div class="intro-box">
+          <p class="intro-text">공부하고 싶은 구구단 번호를 선택해봐! 🌟</p>
+          <div class="study-selectors">
+            <!-- 2단부터 9단까지 선택 버튼 -->
+            <button class="num-selector-btn bubble-btn col-2" onclick="selectStudyDan(2)">2단</button>
+            <button class="num-selector-btn bubble-btn col-3" onclick="selectStudyDan(3)">3단</button>
+            <button class="num-selector-btn bubble-btn col-4" onclick="selectStudyDan(4)">4단</button>
+            <button class="num-selector-btn bubble-btn col-5" onclick="selectStudyDan(5)">5단</button>
+            <button class="num-selector-btn bubble-btn col-6" onclick="selectStudyDan(6)">6단</button>
+            <button class="num-selector-btn bubble-btn col-7" onclick="selectStudyDan(7)">7단</button>
+            <button class="num-selector-btn bubble-btn col-8" onclick="selectStudyDan(8)">8단</button>
+            <button class="num-selector-btn bubble-btn col-9" onclick="selectStudyDan(9)">9단</button>
+          </div>
+        </div>
+
+        <!-- 단어 카드 표시 영역 -->
+        <div id="studyBoard" class="study-board hidden">
+          <div class="board-header">
+            <h2 id="studyTitle" class="board-title">💡 2단 모험 중!</h2>
+            <div class="board-controls">
+              <button id="ttsPlayAllBtn" class="action-btn bubble-btn active-color" onclick="playAllStudyDan()">
+                <span class="icon">▶️</span> 전체 듣기
+              </button>
+              <button id="ttsStopBtn" class="action-btn bubble-btn stop-color hidden" onclick="stopStudyTTS()">
+                <span class="icon">⏹️</span> 멈춤
+              </button>
+            </div>
+          </div>
+
+          <!-- 구구단 카드 리스트 -->
+          <div id="cardGrid" class="card-grid">
+            <!-- JS로 카드 생성 예정 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 퀴즈 놀이터 -->
+      <section id="sectQuiz" class="content-section">
+        <!-- 퀴즈 시작 대기 화면 -->
+        <div id="quizSetup" class="quiz-setup">
+          <div class="mascot-box">
+            <div class="mascot-avatar bubble">🐹</div>
+            <div class="mascot-speech">
+              <p>안녕! 난 구구단 요정 <strong>햄찌</strong>야! 퀴즈를 풀고 스티커를 모아볼래? 준비되었으면 난이도를 골라줘!</p>
+            </div>
+          </div>
+          
+          <div class="difficulty-box">
+            <h3>원하는 놀이를 골라봐! 👇</h3>
+            <div class="difficulty-buttons">
+              <button class="diff-btn bubble-btn easy" onclick="startQuiz('easy')">
+                <span class="diff-emoji">🌱</span> 순서대로 풀기 (초급)
+              </button>
+              <button class="diff-btn bubble-btn normal" onclick="startQuiz('normal')">
+                <span class="diff-emoji">🚀</span> 뒤죽박죽 섞어서 (중급)
+              </button>
+              <button class="diff-btn bubble-btn hard" onclick="startQuiz('hard')">
+                <span class="diff-emoji">👑</span> 빈칸에 알맞은 수 (고급)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 퀴즈 플레이 화면 -->
+        <div id="quizPlay" class="quiz-play hidden">
+          <div class="quiz-status-bar">
+            <div class="quiz-progress-text">문제 <span id="currentQuestionNum">1</span> / 10</div>
+            <div class="score-display">🌟 내 점수: <span id="currentQuizScore">0</span>점</div>
+          </div>
+          
+          <!-- 프로그레스바 -->
+          <div class="progress-container">
+            <div id="progressBar" class="progress-bar" style="width: 10%;"></div>
+          </div>
+
+          <!-- 퀴즈 카드 -->
+          <div class="quiz-card-wrapper">
+            <div id="quizCard" class="quiz-card">
+              <div class="quiz-question" id="quizQuestionText">3 × 4 = ?</div>
+            </div>
+          </div>
+
+          <!-- 힌트 상자 -->
+          <div id="quizHintBox" class="hint-box hidden">
+            <div class="hint-title">💡 햄찌의 과일 힌트!</div>
+            <div id="hintContent" class="hint-content">
+              <!-- 과일 등의 아이콘으로 3*4 표현 -->
+            </div>
+          </div>
+
+          <!-- 보기 영역 -->
+          <div id="quizOptions" class="quiz-options">
+            <!-- 4개의 객관식 버튼 -->
+            <button class="option-btn bubble-btn" id="opt0" onclick="selectOption(0)">?</button>
+            <button class="option-btn bubble-btn" id="opt1" onclick="selectOption(1)">?</button>
+            <button class="option-btn bubble-btn" id="opt2" onclick="selectOption(2)">?</button>
+            <button class="option-btn bubble-btn" id="opt3" onclick="selectOption(3)">?</button>
+          </div>
+
+          <div class="quiz-play-controls">
+            <button class="action-btn bubble-btn stop-color" onclick="quitQuiz()">
+              ❌ 나가기
+            </button>
+            <button id="hintToggleBtn" class="action-btn bubble-btn hint-color" onclick="toggleHint()">
+              💡 힌트 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 퀴즈 결과 화면 -->
+        <div id="quizResult" class="quiz-result hidden">
+          <h2 class="result-title">🎉 참 잘했어요! 🎉</h2>
+          <div class="result-mascot">🏆🐹✨</div>
+          
+          <div class="result-score-card">
+            <p class="final-score-text">최종 점수: <span id="finalScore">0</span>점</p>
+            <p id="resultFeedback" class="result-feedback">구구단 천재구나! 정말 멋져요!</p>
+          </div>
+
+          <!-- 새로 획득한 스티커 알림 -->
+          <div id="newStickerNotification" class="new-sticker-notification hidden">
+            <h3>🎁 특별 선물 칭찬 스티커 획득!</h3>
+            <div class="sticker-reward-wrapper">
+              <div id="rewardStickerIcon" class="sticker reward-animation">🐻</div>
+              <p id="rewardStickerName" class="reward-name">친절한 곰돌이</p>
+            </div>
+          </div>
+
+          <div class="result-actions">
+            <button class="action-btn bubble-btn active-color" onclick="restartQuiz()">
+              🔄 다시 하기
+            </button>
+            <button class="action-btn bubble-btn" onclick="switchTab('stickers')">
+              🏆 스티커 보러가기
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 내 스티커판 -->
+      <section id="sectStickers" class="content-section">
+        <div class="intro-box">
+          <h2>🐰 내 칭찬 스티커북 🐻</h2>
+          <p>퀴즈를 100점 맞을 때마다 알록달록 귀여운 동물 스티커를 하나씩 선물받을 수 있어! 다 함께 다 모아보자!</p>
+          <div class="sticker-stats">
+            모은 스티커: <strong id="collectedStickersCount">0</strong> / <span id="totalStickersCount">8</span>개
+          </div>
+        </div>
+
+        <!-- 스티커 그리드 -->
+        <div class="sticker-grid" id="stickerGrid">
+          <!-- JS로 채워질 예정 -->
+        </div>
+
+        <div class="sticker-controls">
+          <button class="action-btn bubble-btn stop-color" onclick="resetStickers()">
+            🗑️ 스티커판 초기화하기
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="app-footer">
+      <p>🎈 몽글몽글 구구단 모험 &copy; 2026 🎈</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
